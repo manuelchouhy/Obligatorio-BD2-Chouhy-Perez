@@ -1,0 +1,8 @@
+.idea/
+.vscode/
+*.iml
+app/target/
+.env
+.DS_Store
+scripts/screenshots/node_modules/
+original/

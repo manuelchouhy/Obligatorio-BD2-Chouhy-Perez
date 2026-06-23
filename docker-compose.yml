@@ -1,0 +1,42 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: ticketing_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_2026
+      MYSQL_DATABASE: ticketing
+      MYSQL_USER: ticketing_app
+      MYSQL_PASSWORD: ticketing_app_2026
+      TZ: America/Montevideo
+    ports:
+      - "3307:3306"
+    volumes:
+      - ticketing_db_data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  app:
+    build:
+      context: ./app
+    container_name: ticketing_app
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      DB_URL: jdbc:mysql://db:3306/ticketing?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Montevideo
+      DB_USER: ticketing_app
+      DB_PASSWORD: ticketing_app_2026
+      TZ: America/Montevideo
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  ticketing_db_data:

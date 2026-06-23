@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticketing Mundial 2026</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Ticketing Mundial 2026</h1>
+    <p>Demo cliente/servidor · UCU Base de Datos II</p>
+  </div>
+  <div id="sessionBox" class="hidden">
+    <strong id="sessionName"></strong>
+    <span id="sessionRoles"></span>
+    <button id="logoutBtn" class="secondary">Cerrar sesión</button>
+  </div>
+</header>
+
+<main>
+  <div id="toast" class="toast hidden"></div>
+
+  <section id="authSection" class="auth-grid">
+    <article class="card">
+      <h2>Ingresar</h2>
+      <form id="loginForm">
+        <label>Correo<input name="email" type="email" required value="pedro@ucu.edu.uy"></label>
+        <label>Contraseña<input name="password" type="password" required value="Pedro123!"></label>
+        <button>Iniciar sesión</button>
+      </form>
+      <div class="demo-users">
+        <h3>Usuarios de demostración</h3>
+        <button type="button" data-demo="admin@ucu.edu.uy|Admin123!">Administrador</button>
+        <button type="button" data-demo="funcionario@ucu.edu.uy|Func123!">Funcionario</button>
+        <button type="button" data-demo="pedro@ucu.edu.uy|Pedro123!">Pedro</button>
+        <button type="button" data-demo="maria@ucu.edu.uy|Maria123!">María</button>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>Registrar usuario general</h2>
+      <form id="registerForm" class="form-grid">
+        <label>Nombre completo<input name="name" required></label>
+        <label>Correo<input name="email" type="email" required></label>
+        <label>Contraseña<input name="password" type="password" minlength="8" required></label>
+        <label>País documento<select name="documentCountryId" class="countries" required></select></label>
+        <label>Tipo documento<select name="documentTypeId" class="documentTypes" required></select></label>
+        <label>Número documento<input name="documentNumber" required></label>
+        <label>País dirección<select name="addressCountryId" class="countries" required></select></label>
+        <label>Localidad<input name="locality" required></label>
+        <label>Calle<input name="street" required></label>
+        <label>Número<input name="streetNumber" required></label>
+        <label>Código postal<input name="postalCode" required></label>
+        <label>Teléfonos separados por coma<input name="phones" placeholder="+59899123456, 24001234"></label>
+        <button class="full">Registrarme</button>
+      </form>
+    </article>
+  </section>
+
+  <section id="appSection" class="hidden">
+    <nav id="nav"></nav>
+
+    <section id="view-events" class="view card">
+      <div class="section-title"><h2>Eventos y sectores disponibles</h2><button id="refreshEvents" class="secondary">Actualizar</button></div>
+      <div id="eventsTable"></div>
+      <div class="cart-bar"><strong id="cartCount">0 entradas seleccionadas</strong><button id="buyBtn">Crear venta</button></div>
+    </section>
+
+    <section id="view-purchases" class="view card hidden">
+      <div class="section-title"><h2>Mis compras</h2><button data-refresh="purchases" class="secondary">Actualizar</button></div>
+      <div id="purchasesTable"></div>
+    </section>
+
+    <section id="view-tickets" class="view card hidden">
+      <div class="section-title"><h2>Mis entradas actuales</h2><button data-refresh="tickets" class="secondary">Actualizar</button></div>
+      <div id="ticketsTable"></div>
+      <div id="qrBox" class="qr-box hidden"><h3>Token QR dinámico</h3><code id="qrToken"></code><p id="qrCountdown"></p></div>
+    </section>
+
+    <section id="view-transfers" class="view card hidden">
+      <div class="section-title"><h2>Mis transferencias</h2><button data-refresh="transfers" class="secondary">Actualizar</button></div>
+      <div id="transfersTable"></div>
+    </section>
+
+    <section id="view-rankings" class="view card hidden">
+      <h2>Rankings</h2>
+      <div class="two-cols"><div><h3>Eventos con más ventas</h3><div id="eventRanking"></div></div><div><h3>Mayores compradores</h3><div id="buyerRanking"></div></div></div>
+    </section>
+
+    <section id="view-admin" class="view hidden">
+      <article class="card">
+        <h2>Administración de infraestructura y eventos</h2>
+        <p>Las operaciones están restringidas al país asignado al administrador.</p>
+        <div class="admin-grid">
+          <form id="stadiumForm"><h3>Nuevo estadio</h3><label>Nombre<input name="name" required></label><label>País<select name="countryId" class="countries" required></select></label><button>Crear</button></form>
+          <form id="sectorForm"><h3>Nuevo sector</h3><label>ID estadio<input name="stadiumId" type="number" required></label><label>Nombre<input name="name" required></label><label>Capacidad<input name="capacity" type="number" min="1" required></label><label>Costo<input name="cost" type="number" step="0.01" min="0" required></label><button>Crear</button></form>
+          <form id="eventForm"><h3>Nuevo evento</h3><label>ID estadio<input name="stadiumId" type="number" required></label><label>Equipo local<select name="localTeamId" class="teams" required></select></label><label>Equipo visitante<select name="visitorTeamId" class="teams" required></select></label><label>Inicio<input name="start" type="datetime-local" step="1" required></label><label>Fin<input name="end" type="datetime-local" step="1" required></label><button>Crear</button></form>
+          <form id="enableSectorForm"><h3>Habilitar sector</h3><label>ID evento<input name="eventId" type="number" required></label><label>ID sector<input name="sectorId" type="number" required></label><button>Habilitar</button></form>
+          <form id="assignmentForm"><h3>Asignar funcionario</h3><label>ID funcionario<input name="officialId" type="number" required></label><label>ID evento-sector<input name="eventSectorId" type="number" required></label><button>Asignar</button></form>
+          <form id="deviceForm"><h3>Registrar dispositivo</h3><label>ID funcionario<input name="officialId" type="number" required></label><label>Identificador<input name="identifier" required placeholder="DEV-SCAN-002"></label><button>Registrar</button></form>
+          <form id="promoteForm"><h3>Convertir usuario en funcionario</h3><label>ID usuario<input name="userId" type="number" required></label><label>Legajo<input name="employeeNumber" required></label><button>Asignar rol</button></form>
+          <form id="verificationForm"><h3>Verificar identidad</h3><label>ID usuario general<input name="userId" type="number" required></label><label>Estado<select name="status"><option value="verificada">Verificada</option><option value="pendiente">Pendiente</option><option value="rechazada">Rechazada</option></select></label><button>Actualizar</button></form>
+          <form id="finalizeEventForm"><h3>Finalizar evento</h3><label>ID evento<input name="eventId" type="number" required></label><p class="muted">Solo finaliza si cada funcionario validó al menos una entrada en cada sector asignado.</p><button>Finalizar</button></form>
+        </div>
+      </article>
+      <article class="card"><div class="section-title"><h2>Datos de apoyo</h2><button id="refreshAdmin" class="secondary">Actualizar</button></div><div class="two-cols"><div><h3>Estadios de mi jurisdicción</h3><div id="adminStadiums"></div></div><div><h3>Funcionarios</h3><div id="adminOfficials"></div></div></div><h3>Usuarios generales</h3><div id="adminUsers"></div><h3>Cumplimiento por sector</h3><div id="complianceTable"></div></article>
+    </section>
+
+    <section id="view-validation" class="view hidden">
+      <article class="card">
+        <h2>Validación de acceso</h2>
+        <form id="validationForm">
+          <label>Token QR<input name="token" required autocomplete="off"></label>
+          <label>Dispositivo autorizado<input name="deviceIdentifier" required value="DEV-SCAN-001"></label>
+          <button>Validar y consumir entrada</button>
+        </form>
+      </article>
+      <article class="card"><h2>Mis asignaciones</h2><div id="assignmentsTable"></div></article>
+    </section>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>
